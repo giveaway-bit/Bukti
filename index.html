@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bukti Transfer Digital</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* Kartu Bukti Transfer */
+        .receipt-card {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border-top: 8px solid #28a745;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background-color: #f8fff9;
+        }
+
+        .success-icon {
+            font-size: 50px;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .status-text {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 8px;
+        }
+
+        .label {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .value {
+            font-weight: 600;
+            color: #333;
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .amount-big {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        /* Panel Edit (Hanya muncul di browser untuk mengubah data) */
+        .edit-panel {
+            margin-top: 30px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .edit-panel h3 { margin-top: 0; font-size: 16px; }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        @media print {
+            .edit-panel { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- KARTU BUKTI TF -->
+    <div class="receipt-card" id="printArea">
+        <div class="header">
+            <div class="success-icon">✓</div>
+            <p class="status-text">TRANSFER BERHASIL</p>
+        </div>
+
+        <div class="content">
+            <div class="amount-big" id="displayAmount">Rp 50.350.000</div>
+
+            <div class="row">
+                <span class="label">Waktu Transaksi</span>
+                <span class="value" id="displayTime">-- : -- : --</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Nama Penerima</span>
+                <span class="value" id="displayName">Budi Santoso</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Nomor Rekening</span>
+                <span class="value" id="displayRek">8829301234</span>
+            </div>
+
+            <div class="row">
+                <span class="label">ID Transaksi</span>
+                <span class="value">TRX-9920110293</span>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=VERIFIED-TRANSACTION" alt="QR">
+                <p style="font-size: 10px; color: #999; margin-top: 5px;">Bukti ini sah secara digital</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL EDIT DATA -->
+    <div class="edit-panel">
+        <h3>Edit Bukti Transfer:</h3>
+        <label style="font-size: 12px;">Nama Penerima:</label>
+        <input type="text" id="editName" value="Budi Santoso" oninput="updateData()">
+        
+        <label style="font-size: 12px;">Nomor Rekening:</label>
+        <input type="text" id="editRek" value="8829301234" oninput="updateData()">
+        
+        <label style="font-size: 12px;">Jumlah (Rp):</label>
+        <input type="text" id="editAmount" value="Rp 50.350.000" oninput="updateData()">
+        
+        <button onclick="window.print()" style="width:100%; padding:10px; background:#007bff; color:white; border:none; border-radius:5px; cursor:pointer; font-weight:bold;">
+            Simpan / Cetak PDF
+        </button>
+    </div>
+
+    <script>
+        function updateData() {
+            document.getElementById('displayName').innerText = document.getElementById('editName').value;
+            document.getElementById('displayRek').innerText = document.getElementById('editRek').value;
+            document.getElementById('displayAmount').innerText = document.getElementById('editAmount').value;
+        }
+
+        function setJakartaTime() {
+            // Mengambil waktu saat ini dalam format Jakarta (WITA/WIB disesuaikan browser)
+            const options = { 
+                timeZone: 'Asia/Jakarta', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false 
+            };
+            const formatter = new Intl.DateTimeFormat('id-ID', options);
+            document.getElementById('displayTime').innerText = formatter.format(new Date()) + " WIB";
+        }
+
+        // Jalankan waktu saat halaman dimuat
+        window.onload = setJakartaTime;
+    </script>
+</body>
+</html>
